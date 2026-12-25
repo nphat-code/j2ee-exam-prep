@@ -1,4 +1,4 @@
-# Lời giải Đề thi Chuyên đề J2EE — HK1 2024–2025
+# Lời giải Đề thi Chuyên đề J2EE — HK1 2024–2025 (Bản ngắn gọn)
 
 > Đề gốc: [de_thi.md](./de_thi.md) | Ảnh đề: [trang_1.jpg](./trang_1.jpg)
 
@@ -6,247 +6,114 @@
 
 ## Câu 1. (3,0 điểm) — Spring Framework 6.x
 
-### a. Dependency Injection (DI) là gì? Có những loại DI gì? Lợi ích sử dụng DI là gì?
+### a. Dependency Injection (DI) là gì? Các loại DI? Lợi ích?
+- **Khái niệm:** DI là design pattern hiện thực hóa **IoC** — thay vì đối tượng tự tạo phụ thuộc bằng `new`, **Spring IoC Container** sẽ tạo và tiêm (*inject*) phụ thuộc từ bên ngoài vào.
+- **3 loại DI:**
+  1. **Constructor Injection** *(khuyến nghị)*: Tiêm qua tham số constructor.
+  2. **Setter Injection**: Tiêm qua hàm setter (`@Autowired`).
+  3. **Field Injection**: Tiêm trực tiếp vào thuộc tính (`@Autowired`).
+- **Lợi ích:** Giảm phụ thuộc chặt (*loose coupling*), dễ viết Unit Test (mock), dễ bảo trì/mở rộng và tái sử dụng code.
 
-- **Khái niệm:**
-  **Dependency Injection (DI)** là một mẫu thiết kế (*design pattern*) hiện thực hóa nguyên lý **IoC (Inversion of Control)**. Thay vì một đối tượng tự khởi tạo các phụ thuộc (*dependencies*) mà nó cần bằng từ khóa `new`, **Spring IoC Container** sẽ chịu trách nhiệm tạo và tiêm (*inject*) các phụ thuộc đó vào đối tượng từ bên ngoài.
-
-- **Các loại DI trong Spring:**
-  1. **Constructor Injection (Tiêm qua hàm khởi tạo — khuyến nghị):** Truyền các phụ thuộc qua tham số của constructor. Đảm bảo tính bất biến (`final`) và các phụ thuộc bắt buộc luôn tồn tại.
-     ```java
-     @Service
-     public class OrderService {
-         private final PaymentService paymentService;
-         public OrderService(PaymentService paymentService) {
-             this.paymentService = paymentService;
-         }
-     }
-     ```
-  2. **Setter Injection (Tiêm qua phương thức setter):** Tiêm phụ thuộc qua hàm `set...()` có gắn `@Autowired`. Phù hợp với các phụ thuộc tùy chọn (*optional*).
-  3. **Field Injection (Tiêm trực tiếp vào thuộc tính):** Gắn `@Autowired` trực tiếp lên biến thành viên. Ngắn gọn nhưng khó viết Unit Test và che giấu phụ thuộc (không khuyến nghị trong thực tế).
-
-- **Lợi ích của DI:**
-  - **Giảm sự phụ thuộc chặt (*Loose Coupling*):** Các lớp giao tiếp qua interface thay vì phụ thuộc vào lớp cụ thể.
-  - **Dễ kiểm thử (*Testability*):** Dễ dàng thay thế phụ thuộc thật bằng đối tượng giả lập (*Mock/Stub*) khi viết Unit Test.
-  - **Dễ bảo trì và mở rộng:** Thay đổi cách triển khai của một thành phần mà không phải sửa code ở nơi sử dụng.
-  - **Tăng tính tái sử dụng và mã nguồn sạch hơn:** Loại bỏ code khởi tạo lặp lại.
-
----
-
-### b. Vòng đời của một Bean (Spring Bean Lifecycle) là gì? Phạm vi của Bean là gì? Spring hỗ trợ những phạm vi nào?
-
-- **Vòng đời của một Bean (Spring Bean Lifecycle):**
-  Là chuỗi các giai đoạn mà một Spring Bean trải qua dưới sự quản lý của Spring IoC Container, từ lúc được khởi tạo cho đến khi bị hủy:
-  1. **Instantiation (Khởi tạo):** Container tạo instance của Bean (dựa trên định nghĩa `@Component`, `@Bean`, XML...).
-  2. **Populate Properties (Tiêm phụ thuộc):** Container inject các thuộc tính và dependencies (DI).
-  3. **Aware Interfaces:** Nếu Bean triển khai các interface như `BeanNameAware`, `BeanFactoryAware`, `ApplicationContextAware`, Spring sẽ gọi các phương thức tương ứng.
-  4. **Pre-Initialization (`BeanPostProcessor.postProcessBeforeInitialization`):** Xử lý trước khi khởi tạo.
-  5. **Initialization (Khởi tạo tùy chỉnh):** Gọi lần lượt phương thức gắn `@PostConstruct`, `InitializingBean.afterPropertiesSet()`, và `init-method` tùy chỉnh.
-  6. **Post-Initialization (`BeanPostProcessor.postProcessAfterInitialization`):** Xử lý sau khởi tạo (ví dụ: tạo Proxy cho AOP).
-  7. **Ready (Sẵn sàng sử dụng):** Bean hoạt động và phục vụ ứng dụng.
-  8. **Destruction (Hủy Bean):** Khi Container đóng lại (với `singleton`), gọi lần lượt `@PreDestroy`, `DisposableBean.destroy()`, và `destroy-method`.
-
-- **Phạm vi của Bean (Bean Scope):**
-  Là quy định về **vòng đời và số lượng instance** của một Bean được Spring Container tạo ra và chia sẻ trong ứng dụng (cấu hình bằng annotation `@Scope`).
-
-- **Các phạm vi Bean mà Spring Framework hỗ trợ (6 loại):**
-  1. **`singleton`** *(mặc định)*: Chỉ tạo **duy nhất 1 instance** cho mỗi Spring IoC Container.
-  2. **`prototype`**: Tạo **1 instance mới** mỗi lần Bean được yêu cầu (*inject* hoặc `getBean()`).
-  3. **`request`** *(Web)*: Tạo 1 instance cho mỗi HTTP request.
-  4. **`session`** *(Web)*: Tạo 1 instance cho mỗi HTTP session của người dùng.
-  5. **`application`** *(Web)*: Tạo 1 instance duy nhất cho toàn bộ vòng đời của `ServletContext`.
-  6. **`websocket`** *(Web)*: Tạo 1 instance cho mỗi phiên kết nối WebSocket.
-
----
+### b. Vòng đời Bean (Bean Lifecycle)? Phạm vi Bean (Bean Scope) & các phạm vi hỗ trợ?
+- **Spring Bean Lifecycle:** Chuỗi giai đoạn từ lúc Bean được tạo đến khi bị hủy (gồm **3 giai đoạn chính**):
+  1. **Instantiation (Khởi tạo):** Container tạo instance của Bean.
+  2. **Configuration / Initialization (Cấu hình & Khởi tạo):**
+     - Tiêm phụ thuộc (Populate Properties / DI).
+     - Gọi các `Aware` interfaces (`BeanNameAware`, `ApplicationContextAware`).
+     - `BeanPostProcessor` xử lý trước khởi tạo.
+     - Gọi `@PostConstruct` / `init-method`.
+     - `BeanPostProcessor` xử lý sau khởi tạo → **Bean sẵn sàng sử dụng (Ready)**.
+  3. **Destruction (Hủy):** Khi đóng Container, gọi `@PreDestroy` / `destroy-method`.
+- **Bean Scope:** Quy định vòng đời và số lượng instance của một Bean trong Container (dùng `@Scope`).
+- **6 phạm vi Spring hỗ trợ:**
+  1. `singleton` *(mặc định)*: 1 instance duy nhất cho mỗi IoC Container.
+  2. `prototype`: Tạo 1 instance mới mỗi lần yêu cầu.
+  3. `request` *(Web)*: 1 instance cho mỗi HTTP request.
+  4. `session` *(Web)*: 1 instance cho mỗi HTTP session.
+  5. `application` *(Web)*: 1 instance cho toàn bộ `ServletContext`.
+  6. `websocket` *(Web)*: 1 instance cho mỗi phiên WebSocket.
 
 ### c. Cách xử lý ngoại lệ trong Spring Framework?
-
-Spring cung cấp nhiều cơ chế linh hoạt để xử lý ngoại lệ tập trung và rõ ràng:
-
-1. **Xử lý cục bộ trong Controller bằng `@ExceptionHandler`:**
-   Khai báo phương thức xử lý ngoại lệ ngay trong một Controller cụ thể.
-2. **Xử lý toàn cục bằng `@ControllerAdvice` / `@RestControllerAdvice`:**
-   Kết hợp với `@ExceptionHandler` để bắt và xử lý ngoại lệ cho **toàn bộ ứng dụng** tại một nơi duy nhất (trả về View hoặc JSON chuẩn hóa kèm `ResponseEntity`).
-   ```java
-   @RestControllerAdvice
-   public class GlobalExceptionHandler {
-       @ExceptionHandler(ResourceNotFoundException.class)
-       public ResponseEntity<String> handleNotFound(ResourceNotFoundException ex) {
-           return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
-       }
-   }
-   ```
-3. **Dùng `@ResponseStatus` hoặc `ResponseStatusException`:**
-   - Gắn `@ResponseStatus(HttpStatus.NOT_FOUND)` trực tiếp lên class Exception tùy chỉnh.
-   - Hoặc ném `throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ")` ngay trong logic xử lý.
-4. **Tùy biến mức thấp với `HandlerExceptionResolver` / `ResponseEntityExceptionHandler`:**
-   Kế thừa `ResponseEntityExceptionHandler` để ghi đè cách xử lý các ngoại lệ mặc định của Spring MVC (như lỗi validation `MethodArgumentNotValidException`).
+1. **`@ExceptionHandler`:** Bắt ngoại lệ cục bộ trong 1 Controller.
+2. **`@ControllerAdvice` / `@RestControllerAdvice`:** Kết hợp `@ExceptionHandler` để bắt ngoại lệ **toàn cục** cho cả ứng dụng.
+3. **`@ResponseStatus` / `ResponseStatusException`:** Gắn trực tiếp HTTP status code cho ngoại lệ.
 
 ---
 
 ## Câu 2. (2,0 điểm) — Spring Boot 3.x
 
-### a. Spring Boot là gì? Mục tiêu chính của Spring Boot là gì?
+### a. Spring Boot là gì? Mục tiêu chính?
+- **Khái niệm:** Framework xây dựng trên Spring giúp tạo nhanh ứng dụng độc lập (*stand-alone*), sẵn sàng chạy *production* với cấu hình tối thiểu.
+- **Mục tiêu chính:** Giảm cấu hình XML & *boilerplate code* (*Convention over Configuration*), rút ngắn thời gian phát triển, đóng gói gọn nhẹ (`.jar` kèm server nhúng), hỗ trợ sẵn giám sát vận hành.
 
-- **Spring Boot là gì?**
-  Là một framework mã nguồn mở xây dựng trên nền tảng **Spring Framework**, giúp lập trình viên tạo nhanh các ứng dụng Spring độc lập (*stand-alone*) và sẵn sàng triển khai thực tế (*production-ready*) với cấu hình tối thiểu.
+### b. Những chức năng quan trọng của Spring Boot?
+1. **Auto-Configuration** (`@EnableAutoConfiguration`): Tự động cấu hình Bean theo classpath.
+2. **Starter Dependencies**: Gói thư viện sẵn theo chức năng, tránh xung đột phiên bản.
+3. **Embedded Servers**: Tích hợp sẵn server, chạy trực tiếp bằng `java -jar`.
+4. **Spring Boot Actuator**: Giám sát ứng dụng (`/actuator/health`, `/metrics`, `/info`).
+5. **Externalized Configuration & Profiles**: Cấu hình linh hoạt theo môi trường (`dev`, `qa`, `prod`).
+6. **Spring Boot DevTools**: Hỗ trợ hot reload khi phát triển.
 
-- **Mục tiêu chính:**
-  - Giảm thiểu cấu hình XML và mã nguồn lặp lại (*boilerplate code*) theo triết lý **Convention over Configuration** (ưu tiên quy ước mặc định).
-  - Rút ngắn thời gian phát triển và khởi tạo dự án.
-  - Đóng gói ứng dụng gọn nhẹ (file `.jar` tự chạy kèm server nhúng), dễ triển khai lên Cloud / Microservices.
-  - Cung cấp sẵn các tính năng vận hành (giám sát, health check, metrics) mà không cần cấu hình phức tạp.
+### c. Embedded Server là gì? Mặc định trong Spring Boot là gì?
+- **Embedded Server:** Web Server / Servlet Container được nhúng thẳng vào ứng dụng (`.jar`), không cần cài server rời để deploy `.war`.
+- **Mặc định:** **Apache Tomcat** *(có thể đổi sang Jetty hoặc Undertow)*.
 
----
-
-### b. Liệt kê những chức năng quan trọng của Spring Boot?
-
-1. **Auto-Configuration (Cấu hình tự động):** Tự động cấu hình Bean dựa trên các thư viện có sẵn trong classpath (`@EnableAutoConfiguration`).
-2. **Starter Dependencies:** Cung cấp các bộ thư viện đóng gói sẵn theo chức năng, tự quản lý phiên bản tương thích.
-3. **Embedded Servers (Server nhúng):** Tích hợp sẵn Tomcat/Jetty/Undertow, chạy trực tiếp bằng `java -jar`.
-4. **Spring Boot Actuator:** Hỗ trợ giám sát và quản trị ứng dụng ở môi trường production (`/actuator/health`, `/actuator/metrics`, `/actuator/info`).
-5. **Externalized Configuration & Profiles:** Quản lý cấu hình linh hoạt qua `application.properties` / `application.yml`, biến môi trường, và tách môi trường (`dev`, `test`, `prod`).
-6. **Spring Boot DevTools:** Hỗ trợ tự động khởi động lại (*hot reload*) giúp tăng tốc độ lập trình.
-
----
-
-### c. Embedded Server là gì? Embedded Server mặc định trong Spring Boot là gì?
-
-- **Embedded Server (Máy chủ nhúng):** Là một Web Server / Servlet Container được **nhúng trực tiếp vào bên trong ứng dụng** (thư viện dependency) thay vì phải cài đặt server riêng bên ngoài rồi deploy file `.war`. Khi chạy file `.jar` của ứng dụng, server sẽ tự động khởi động cùng ứng dụng.
-- **Embedded Server mặc định trong Spring Boot:** **Apache Tomcat** (ngoài ra Spring Boot cũng hỗ trợ chuyển đổi sang **Jetty** hoặc **Undertow**).
+### d. Starter Project là gì? Liệt kê 3 Starter Project?
+- **Starter Project:** Gói dependency đóng gói sẵn toàn bộ thư viện tương thích cho một chức năng, chỉ cần khai báo 1 dependency duy nhất.
+- **3 Starter phổ biến:**
+  1. `spring-boot-starter-web` (Web MVC, REST API, Tomcat, Jackson).
+  2. `spring-boot-starter-data-jpa` (Spring Data JPA + Hibernate).
+  3. `spring-boot-starter-security` (Xác thực & phân quyền với Spring Security).
 
 ---
 
-### d. Starter Project là gì? Liệt kê ba Starter Project mà bạn biết?
+## Câu 3. (3,0 điểm) — JPA & Spring Data JPA
 
-- **Starter Project (Spring Boot Starter):** Là một gói mô tả dependency (*dependency descriptor*) tập hợp sẵn toàn bộ các thư viện cần thiết và tương thích phiên bản cho một tính năng cụ thể, giúp người dùng chỉ cần khai báo **1 dependency duy nhất** trong `pom.xml` hoặc `build.gradle`.
-- **Ví dụ 3 Starter Project phổ biến:**
-  1. `spring-boot-starter-web`: Xây dựng ứng dụng Web MVC và RESTful API (kèm Spring MVC, Jackson, Tomcat).
-  2. `spring-boot-starter-data-jpa`: Làm việc với CSDL quan hệ thông qua Spring Data JPA và Hibernate.
-  3. `spring-boot-starter-security`: Tích hợp bảo mật (xác thực & phân quyền) với Spring Security.
-  *(Có thể nêu thêm: `spring-boot-starter-test`, `spring-boot-starter-thymeleaf`, `spring-boot-starter-hateoas`.)*
+### a. Điểm mạnh của JPA? 2 ORM Framework? JPQL là gì & các chức năng?
+- **Điểm mạnh của JPA:** Đặc tả chuẩn (độc lập nhà cung cấp ORM/DBMS), giảm code JDBC lặp lại, hỗ trợ quan hệ hướng đối tượng (`@OneToMany`, `@ManyToOne`...), caching và transaction.
+- **2 ORM Framework:** **Hibernate**, **EclipseLink** *(hoặc OpenJPA)*.
+- **JPQL (Java Persistence Query Language):** Ngôn ngữ truy vấn hướng đối tượng, truy vấn dựa trên **tên lớp Entity và thuộc tính Java** thay vì tên bảng/cột SQL.
+- **Chức năng trong JPQL:** `SELECT`, `UPDATE`, `DELETE`; `WHERE`, `ORDER BY`, `DISTINCT`; `JOIN` / `JOIN FETCH`; `GROUP BY`, `HAVING`, hàm tổng hợp (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`); tham số hóa (`:name`, `?1`); hàm xử lý chuỗi/ngày giờ.
 
----
-
-## Câu 3. (3,0 điểm) — Java Persistence API (JPA) & Spring Data JPA
-
-### a. Điểm mạnh của JPA? Kể tên 2 ORM Framework? JPQL là gì? Một số chức năng có trong JPQL?
-
-- **Điểm mạnh của JPA:**
-  - **Chuẩn hóa và độc lập nhà cung cấp:** Là đặc tả (*specification*) chuẩn của Java/Jakarta EE, dễ dàng thay đổi ORM triển khai mà không sửa nhiều code.
-  - **Giảm mã JDBC lặp lại:** Tự động ánh xạ giữa đối tượng Java và bảng CSDL (CRUD, quản lý kết nối, ResultSet).
-  - **Hỗ trợ mô hình hướng đối tượng:** Quản lý tốt các quan hệ (`@OneToOne`, `@OneToMany`, `@ManyToMany`), kế thừa, lazy/eager loading và caching.
-  - **Độc lập hệ quản trị CSDL:** Dùng JPQL giúp dễ chuyển đổi giữa MySQL, PostgreSQL, SQL Server, Oracle...
-
-- **2 ORM Framework phổ biến:**
-  1. **Hibernate** *(phổ biến nhất, mặc định trong Spring Data JPA)*
-  2. **EclipseLink** *(hoặc **OpenJPA**)*
-
-- **JPQL (Java Persistence Query Language):**
-  Là ngôn ngữ truy vấn hướng đối tượng của JPA, cú pháp tương tự SQL nhưng truy vấn dựa trên **tên lớp Entity và thuộc tính Java** thay vì tên bảng và tên cột trong CSDL.
-
-- **Một số chức năng có trong JPQL:**
-  - Truy vấn và thao tác dữ liệu: `SELECT`, `UPDATE`, `DELETE`.
-  - Lọc và sắp xếp: `WHERE`, `ORDER BY`, `DISTINCT`.
-  - Liên kết quan hệ giữa các Entity: `JOIN`, `LEFT JOIN`, `JOIN FETCH`.
-  - Nhóm và tổng hợp dữ liệu: `GROUP BY`, `HAVING`, cùng các hàm `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`.
-  - Truyền tham số an toàn chống SQL Injection: Named parameters (`:name`) và Positional parameters (`?1`).
-  - Các hàm xử lý chuỗi, số, ngày giờ (`LOWER`, `UPPER`, `CONCAT`, `LENGTH`, `SUBSTRING`, `CURRENT_DATE`...).
-
----
-
-### b. Các loại Collection được sử dụng trong JPA? Native Query là gì? Khi nào sử dụng Native Query?
-
-- **Các loại Collection được sử dụng trong JPA** (thường dùng với `@OneToMany`, `@ManyToMany`, hoặc `@ElementCollection`):
-  1. **`Collection<T>`**: Tập hợp tổng quát không đảm bảo thứ tự và cho phép trùng lặp.
-  2. **`List<T>`**: Tập hợp có thứ tự theo chỉ mục, cho phép phần tử trùng lặp (hỗ trợ `@OrderBy`, `@OrderColumn`).
-  3. **`Set<T>`**: Tập hợp **không chứa phần tử trùng lặp**.
-  4. **`Map<K, V>`**: Lưu trữ dữ liệu theo cặp khóa – giá trị (hỗ trợ `@MapKey`, `@MapKeyColumn`).
-
-- **Native Query là gì?**
-  Là cơ chế trong JPA cho phép thực thi **câu lệnh SQL thuần** theo đúng cú pháp của hệ quản trị CSDL cụ thể (sử dụng `entityManager.createNativeQuery(...)` hoặc `@Query(value = "SELECT * FROM ...", nativeQuery = true)`).
-
-- **Khi nào nên sử dụng Native Query?**
-  - Khi câu truy vấn quá phức tạp mà JPQL không hỗ trợ (ví dụ: CTE `WITH`, Window Functions, truy vấn đệ quy, `UNION` phức tạp).
-  - Khi cần dùng các hàm hoặc tính năng đặc thù của riêng một DBMS (như kiểu `JSONB` của PostgreSQL, Full-Text Search của MySQL).
-  - Khi cần gọi **Stored Procedure** hoặc tối ưu hiệu năng cho các truy vấn báo cáo dữ liệu lớn.
-
----
+### b. Các loại Collection trong JPA? Native Query là gì & khi nào dùng?
+- **4 loại Collection trong JPA:**
+  1. `Collection<T>`: Tập hợp chung, không thứ tự, cho phép trùng.
+  2. `List<T>`: Có thứ tự, cho phép trùng (`@OrderBy`, `@OrderColumn`).
+  3. `Set<T>`: Không cho phép phần tử trùng lặp.
+  4. `Map<K, V>`: Lưu theo cặp key–value (`@MapKey`).
+- **Native Query:** Câu lệnh **SQL thuần** của hệ quản trị CSDL cụ thể (`createNativeQuery(...)` hoặc `@Query(value = "...", nativeQuery = true)`).
+- **Khi nào dùng:** Truy vấn phức tạp JPQL không hỗ trợ (CTE, Window Functions, đệ quy), cần dùng hàm/tính năng đặc thù của DBMS, gọi Stored Procedure, hoặc tối ưu hiệu năng truy vấn nặng.
 
 ### c. Spring Data là gì? Spring Data JPA là gì?
-
-- **Spring Data là gì?**
-  Là một dự án tổng (*umbrella project*) trong hệ sinh thái Spring nhằm cung cấp một **mô hình lập trình nhất quán, thống nhất** để truy cập nhiều loại nguồn dữ liệu khác nhau (CSDL quan hệ SQL, NoSQL như MongoDB, Redis, Elasticsearch...) mà vẫn giữ được đặc trưng của từng loại CSDL.
-
-- **Spring Data JPA là gì?**
-  Là một module con của Spring Data chuyên làm việc với **CSDL quan hệ dựa trên JPA**. Nó giúp loại bỏ gần như toàn bộ mã nguồn tầng DAO/Repository lặp lại bằng cách:
-  - Cung cấp sẵn các interface như `CrudRepository`, `PagingAndSortingRepository`, `JpaRepository` — Spring sẽ tự động sinh lớp triển khai lúc chạy (*runtime*).
-  - Hỗ trợ **Derived Query Methods** (tự sinh câu truy vấn từ tên hàm, ví dụ `findByEmailAndStatus(...)`).
-  - Tích hợp sẵn phân trang (`Pageable`), sắp xếp (`Sort`), `@Query` (JPQL & Native Query) và Auditing.
+- **Spring Data:** Dự án tổng (*umbrella project*) cung cấp mô hình lập trình thống nhất để truy cập nhiều loại CSDL (SQL, MongoDB, Redis...).
+- **Spring Data JPA:** Module của Spring Data cho CSDL quan hệ dựa trên JPA — tự động sinh implementation cho Repository (`CrudRepository`, `PagingAndSortingRepository`, `JpaRepository`), hỗ trợ **Derived Query Methods** (`findBy...`), phân trang (`Pageable`), sắp xếp (`Sort`).
 
 ---
 
 ## Câu 4. (2,0 điểm) — Spring Web và Spring REST
 
-### a. Sự khác nhau giữa hai annotation `@Controller` và `@RestController`?
-
+### a. Khác nhau giữa `@Controller` và `@RestController`?
 | Tiêu chí | `@Controller` | `@RestController` |
 |---|---|---|
-| **Mục đích** | Xây dựng ứng dụng **Spring MVC** truyền thống (trả về trang web HTML). | Xây dựng **RESTful Web Services / REST API**. |
-| **Bản chất** | Chuyên biệt hóa từ `@Component`. | Là tổ hợp **`@Controller` + `@ResponseBody`**. |
-| **Giá trị trả về** | Thường trả về **tên View** (JSP, Thymeleaf) để `ViewResolver` render thành HTML. | Trả về **dữ liệu trực tiếp** (JSON/XML) ghi vào HTTP Response Body thông qua `HttpMessageConverter`. |
-| **Muốn trả JSON** | Phải gắn thêm `@ResponseBody` lên từng method. | Tự động áp dụng `@ResponseBody` cho mọi method trong class. |
+| **Mục đích** | Spring MVC (trả về trang web HTML). | REST API (trả về dữ liệu JSON/XML). |
+| **Bản chất** | Chuyên biệt từ `@Component`. | **`@Controller` + `@ResponseBody`**. |
+| **Giá trị trả về** | Tên View (JSP/Thymeleaf) qua `ViewResolver`. | Ghi thẳng dữ liệu vào HTTP Response Body. |
 
----
+### b. Path Variable, Model Attribute và Session Attribute?
+- **Path Variable (`@PathVariable`):** Lấy giá trị động ngay trên đường dẫn URL (ví dụ `/users/{id}`).
+- **Model Attribute (`@ModelAttribute`):** Gắn/lấy dữ liệu giữa form request và đối tượng Model truyền cho View (hoặc nạp dữ liệu chung vào Model).
+- **Session Attribute (`@SessionAttributes` / `@SessionAttribute`):** Lưu trữ và truy xuất dữ liệu trong **HTTP Session** xuyên suốt nhiều request (ví dụ: giỏ hàng, thông tin đăng nhập).
 
-### b. Path Variable là gì? Model Attribute là gì? Session Attribute là gì?
+### c. Cách bảo mật REST API?
+1. Dùng **HTTPS (TLS/SSL)** mã hóa đường truyền.
+2. Xác thực stateless bằng **Spring Security + JWT** hoặc **OAuth 2.0 / API Key**.
+3. Phân quyền theo vai trò (**RBAC**: `@PreAuthorize`, `hasRole`).
+4. Validate dữ liệu đầu vào (`@Valid`), chống SQL Injection/XSS.
+5. Cấu hình **CORS** chặt chẽ, áp dụng **Rate Limiting**, không lộ stack trace lỗi nội bộ.
 
-1. **Path Variable (`@PathVariable`):**
-   Dùng để trích xuất giá trị động nằm ngay trong đường dẫn URL (URI template) và gán vào tham số của phương thức Controller.
-   - *Ví dụ:* `@GetMapping("/users/{id}")` → `public User getUser(@PathVariable Long id)`
-
-2. **Model Attribute (`@ModelAttribute`):**
-   Dùng để liên kết (*data binding*) dữ liệu từ HTTP request (thường là form HTML) vào một đối tượng Java (Model) và tự động đưa đối tượng đó vào `Model` để hiển thị ra View; hoặc gắn trên phương thức để nạp dữ liệu dùng chung cho mọi View trong Controller.
-   - *Ví dụ:* `public String save(@ModelAttribute("user") User user)`
-
-3. **Session Attribute (`@SessionAttributes` / `@SessionAttribute`):**
-   Dùng để lưu trữ và truy xuất dữ liệu trong **HTTP Session**, giúp giữ trạng thái của người dùng xuyên suốt nhiều request liên tiếp (ví dụ: giỏ hàng, thông tin tài khoản đang đăng nhập, form nhiều bước).
-   - `@SessionAttributes("cart")`: Chỉ định attribute trong Model sẽ được lưu vào Session.
-   - `@SessionAttribute("cart")`: Lấy trực tiếp attribute đã có sẵn trong Session đưa vào tham số hàm xử lý.
-
----
-
-### c. Cách để bảo mật REST API?
-
-Để bảo mật REST API trong thực tế (đặc biệt với Spring Boot), cần áp dụng đồng bộ các biện pháp:
-1. **Mã hóa đường truyền bằng HTTPS (TLS/SSL):** Chống nghe lén và sửa đổi dữ liệu trên mạng.
-2. **Xác thực (*Authentication*) không trạng thái (*Stateless*):** Sử dụng **Spring Security** kết hợp **JWT (JSON Web Token)** hoặc **OAuth 2.0 / OpenID Connect** (truyền qua header `Authorization: Bearer <token>`).
-3. **Phân quyền (*Authorization* — RBAC):** Kiểm soát quyền truy cập theo vai trò/quyền hạn bằng `@PreAuthorize`, `@Secured`, `requestMatchers(...).hasRole(...)`.
-4. **Kiểm tra dữ liệu đầu vào (*Input Validation*):** Dùng Jakarta Validation (`@Valid`, `@NotBlank`, `@Email`...) để chống SQL Injection, XSS, dữ liệu sai định dạng.
-5. **Cấu hình CORS chặt chẽ:** Chỉ cho phép các domain (*origin*) tin cậy gọi API.
-6. **Giới hạn tần suất (*Rate Limiting*) & ẩn thông tin lỗi nội bộ:** Chống tấn công Brute-force/DDoS và không trả stack trace của server ra JSON response.
-
----
-
-### d. HATEOAS là gì? Cách cài đặt HATEOAS trong Spring?
-
-- **HATEOAS là gì?**
-  **HATEOAS** (*Hypermedia As The Engine Of Application State*) là một nguyên tắc/ràng buộc của kiến trúc REST. Theo đó, dữ liệu server trả về cho client **không chỉ gồm dữ liệu tài nguyên**, mà còn đính kèm **các siêu liên kết (`_links`)** chỉ dẫn những hành động tiếp theo mà client có thể thực hiện (như `self`, `update`, `delete`, `all-users`), giúp client tự điều hướng mà không cần hard-code URL.
-
-- **Cách cài đặt HATEOAS trong Spring Boot (3 bước):**
-  1. **Thêm dependency** `spring-boot-starter-hateoas` vào `pom.xml` (hoặc `build.gradle`).
-  2. **Bọc đối tượng trả về** bằng `EntityModel<T>` (cho 1 đối tượng), `CollectionModel<T>` (cho danh sách), hoặc cho lớp DTO kế thừa `RepresentationModel<T>`.
-  3. **Tạo và gắn liên kết** bằng `WebMvcLinkBuilder` (`linkTo` và `methodOn`):
-     ```java
-     @GetMapping("/users/{id}")
-     public EntityModel<User> getUser(@PathVariable Long id) {
-         User user = userService.findById(id);
-         EntityModel<User> resource = EntityModel.of(user);
-         resource.add(WebMvcLinkBuilder.linkTo(
-                 WebMvcLinkBuilder.methodOn(UserController.class).getUser(id)).withSelfRel());
-         resource.add(WebMvcLinkBuilder.linkTo(
-                 WebMvcLinkBuilder.methodOn(UserController.class).getAllUsers()).withRel("all-users"));
-         return resource;
-     }
-     ```
-
+### d. HATEOAS là gì? Cách cài đặt trong Spring?
+- **HATEOAS** (*Hypermedia As The Engine Of Application State*): Nguyên tắc REST trong đó response trả về kèm theo các **siêu liên kết (`_links`)** chỉ dẫn hành động tiếp theo (`self`, `update`, `delete`...) để client tự điều hướng mà không cần hard-code URL.
+- **Cách cài đặt trong Spring (3 bước):**
+  1. Thêm dependency `spring-boot-starter-hateoas`.
+  2. Bọc dữ liệu trả về bằng `EntityModel<T>` / `CollectionModel<T>` (hoặc kế thừa `RepresentationModel`).
+  3. Dùng `WebMvcLinkBuilder.linkTo(methodOn(Controller.class).method(...)).withSelfRel()` để gắn link vào response.

@@ -43,15 +43,15 @@
 - **`BeanContext`**: Context con (*child context*) cục bộ, quản lý một nhóm Bean cụ thể; phạm vi hẹp hơn và không có đầy đủ tính năng cấp ứng dụng như `ApplicationContext`.
 
 ### 7. Vòng đời của một Bean (Spring Bean Lifecycle) là gì? *(tr. 179)*
-Gồm 3 giai đoạn lớn (8 bước chi tiết):
+Gồm **3 giai đoạn chính**:
 1. **Instantiation (Khởi tạo):** Tạo instance của Bean.
 2. **Configuration / Initialization (Cấu hình & Khởi tạo):**
    - Tiêm phụ thuộc (Populate Properties / DI).
-   - Gọi `Aware` interfaces (`BeanNameAware`, `ApplicationContextAware`).
-   - `BeanPostProcessor.postProcessBeforeInitialization()`.
-   - Gọi `@PostConstruct` → `InitializingBean.afterPropertiesSet()` → `init-method`.
-   - `BeanPostProcessor.postProcessAfterInitialization()`.
-3. **Destruction (Hủy):** Khi đóng Container, gọi `@PreDestroy` → `DisposableBean.destroy()` → `destroy-method`.
+   - Gọi các `Aware` interfaces (`BeanNameAware`, `ApplicationContextAware`).
+   - `BeanPostProcessor` xử lý trước khởi tạo.
+   - Gọi `@PostConstruct` / `init-method`.
+   - `BeanPostProcessor` xử lý sau khởi tạo → **Bean sẵn sàng sử dụng (Ready)**.
+3. **Destruction (Hủy):** Khi đóng Container, gọi `@PreDestroy` / `destroy-method`.
 
 ### 8. Phạm vi của Bean (Bean Scopes) là gì? Phạm vi `prototype` và `request` là gì? *(tr. 180)*
 - **Bean Scope** quy định vòng đời và số lượng instance của một Bean được Spring Container tạo ra.
@@ -60,7 +60,7 @@ Gồm 3 giai đoạn lớn (8 bước chi tiết):
 - **`request`:** *(Web)* Tạo **một instance mới cho mỗi HTTP request**; khi request kết thúc, Bean bị hủy.
 
 ### 9. Bean được tiêm (inject) vào trong Spring bằng những cách nào? *(tr. 181)*
-Thông qua 3 cách: **Constructor Injection**, **Setter Injection**, và **Field Injection** (sử dụng `@Autowired`, `@Inject`, `@Resource`, hoặc khai báo trong `@Configuration` + `@Bean`).
+Thông qua 3 cách: **Constructor Injection**, **Setter Injection**, và **Field Injection** (dùng `@Autowired` hoặc khai báo `@Bean` trong `@Configuration`).
 
 ### 10. Làm thế nào để xử lý phụ thuộc vòng (Cyclic Dependency) giữa các Bean? *(tr. 183)*
 *(Khi Bean A phụ thuộc Bean B và Bean B phụ thuộc ngược lại Bean A)*:
@@ -73,18 +73,16 @@ Thông qua 3 cách: **Constructor Injection**, **Setter Injection**, và **Field
 - `main()` method (trước khi gọi `SpringApplication.run(...)`).
 - `@PostConstruct`: Chạy ngay sau khi Bean được tạo và tiêm phụ thuộc xong.
 - Implement `CommandLineRunner` hoặc `ApplicationRunner`: Chạy code khởi tạo ngay sau khi `ApplicationContext` được nạp xong.
-- Lắng nghe `ApplicationStartingEvent` / `ApplicationReadyEvent`.
 
 ### 12. Cách xử lý ngoại lệ (Exception Handling) trong Spring Framework? *(tr. 185)*
 1. `@ExceptionHandler`: Bắt ngoại lệ cục bộ trong một Controller.
 2. `@ControllerAdvice` / `@RestControllerAdvice`: Bắt ngoại lệ **toàn cục** cho cả ứng dụng.
 3. `@ResponseStatus` / `ResponseStatusException`: Gắn trực tiếp HTTP status code cho ngoại lệ.
-4. `HandlerExceptionResolver` / kế thừa `ResponseEntityExceptionHandler`.
 
 ### 13. `Filter` hoạt động như thế nào trong Spring? *(tr. 186–187)*
 - `Filter` hoạt động ở tầng **Servlet Container** (chặn request **trước khi** vào `DispatcherServlet` và chặn response **trước khi** trả về client) — thường dùng cho logging, authentication, CORS, nén dữ liệu.
-- Triển khai interface `javax.servlet.Filter` (hoặc `jakarta.servlet.Filter`) với 3 method: `init()`, `doFilter()`, `destroy()`.
-- Đăng ký bằng `FilterRegistrationBean`, `@WebFilter`, hoặc `@Component`.
+- Triển khai interface **`Filter`** với 3 method: `init()`, `doFilter()`, `destroy()`.
+- Đăng ký bằng `@Component` hoặc `@WebFilter`.
 
 ### 14. Luồng xử lý của Spring MVC (Spring MVC Flow) diễn ra như thế nào? *(tr. 187)*
 1. Client gửi HTTP Request → **`DispatcherServlet`** (Front Controller).
@@ -121,7 +119,13 @@ Thông qua 3 cách: **Constructor Injection**, **Setter Injection**, và **Field
 | **Mục tiêu** | Nền tảng cốt lõi (IoC, DI, AOP, MVC). | Tăng tốc phát triển ứng dụng production-ready nhanh chóng. |
 
 ### 19. Làm thế nào để tạo một `prototype` bean? *(tr. 196)*
-- Gắn annotation `@Scope("prototype")` (hoặc `@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)`) lên class `@Component` hoặc method `@Bean`.
+- Gắn annotation `@Scope("prototype")` lên class `@Component` hoặc method `@Bean`.
+  ```java
+  @Component
+  @Scope("prototype")
+  public class MyBean {
+  }
+  ```
 
 ---
 
@@ -139,7 +143,7 @@ Thông qua 3 cách: **Constructor Injection**, **Setter Injection**, và **Field
 - `@Autowired`: Tự động tiêm (inject) Bean phụ thuộc.
 - `@GetMapping`: Ánh xạ HTTP GET request tới handler method.
 - `@PostMapping`: Ánh xạ HTTP POST request tới handler method.
-- `@Repository`: Đánh dấu lớp tầng DAO/truy cập CSDL (tự động chuyển đổi ngoại lệ CSDL sang `DataAccessException`).
+- `@Repository`: Đánh dấu lớp tầng DAO/truy cập CSDL (tự động dịch ngoại lệ CSDL).
 - `@Service`: Đánh dấu lớp tầng xử lý nghiệp vụ (*business logic*).
 - `@Controller`: Đánh dấu lớp Controller trong Spring MVC (trả về View).
 
@@ -158,13 +162,13 @@ Thông qua 3 cách: **Constructor Injection**, **Setter Injection**, và **Field
 - `@RestController`: Bằng **`@Controller` + `@ResponseBody`**, mặc định trả về **dữ liệu trực tiếp** (JSON/XML) vào HTTP Response Body — dùng cho REST API.
 
 ### 25. Annotation `@ResponseBody` có ý nghĩa gì? *(tr. 213)*
-- Báo cho Spring biết giá trị trả về của method **không phải tên View**, mà cần được chuyển đổi (*serialize* qua `HttpMessageConverter`, ví dụ Jackson → JSON) và ghi trực tiếp vào **HTTP Response Body**.
+- Báo cho Spring biết giá trị trả về của method **không phải tên View**, mà được chuyển đổi sang **JSON/XML** và ghi trực tiếp vào **HTTP Response Body**.
 
 ### 26. Làm thế nào để loại trừ (exclude) một cấu hình tự động (auto-configuration)? *(tr. 214)*
 1. Dùng thuộc tính `exclude` trên `@SpringBootApplication`:
    `@SpringBootApplication(exclude = { SecurityAutoConfiguration.class })`
 2. Hoặc cấu hình trong `application.properties`:
-   `spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration`
+   `spring.autoconfigure.exclude=<TênClassAutoConfig>`
 
 ### 27. Làm thế nào để phương thức `POST` có tính lũy đẳng (idempotent) trong Spring Boot? *(tr. 215)*
 - Mặc định `POST` **không idempotent** (gọi nhiều lần tạo nhiều bản ghi).
@@ -175,10 +179,7 @@ Thông qua 3 cách: **Constructor Injection**, **Setter Injection**, và **Field
 
 ### 29. Làm thế nào để cấu hình properties cho các môi trường khác nhau như Dev, QA và PROD? *(tr. 217)*
 1. Tạo các file riêng: `application-dev.properties`, `application-qa.properties`, `application-prod.properties`.
-2. Kích hoạt profile mong muốn bằng:
-   - `spring.profiles.active=prod` trong `application.properties`, hoặc
-   - Biến môi trường `SPRING_PROFILES_ACTIVE=prod`, hoặc
-   - Tham số dòng lệnh `--spring.profiles.active=prod`.
+2. Kích hoạt profile mong muốn bằng `spring.profiles.active=prod` trong `application.properties` hoặc tham số dòng lệnh `--spring.profiles.active=prod`.
 
 ### 30. Trình bày khái niệm AOP, các annotation thường dùng và cách định nghĩa Pointcut? *(tr. 218)*
 - **AOP (Aspect-Oriented Programming):** Lập trình hướng khía cạnh giúp tách biệt các logic cắt ngang (*cross-cutting concerns* như logging, security, transaction) khỏi logic nghiệp vụ chính.
@@ -197,13 +198,13 @@ Thông qua 3 cách: **Constructor Injection**, **Setter Injection**, và **Field
 
 ### 32. Cách xử lý bảo mật (Security) trong Spring Boot? *(tr. 224)*
 1. Thêm `spring-boot-starter-security`.
-2. Cấu hình `SecurityFilterChain` bean (tắt/bật CSRF, phân quyền URL qua `requestMatchers`, chọn stateless session cho REST).
-3. Cấu hình `UserDetailsService` và `PasswordEncoder` (`BCryptPasswordEncoder`).
+2. Cấu hình `SecurityFilterChain` bean (phân quyền URL, CSRF, stateless session).
+3. Cấu hình `UserDetailsService` và `PasswordEncoder` (BCrypt).
 4. Dùng JWT / OAuth2 cho xác thực API và `@PreAuthorize` cho phân quyền mức method.
 
 ### 33. JWT Token là gì và Spring Boot lấy thông tin token đó bằng cách nào? *(tr. 225)*
 - **JWT (JSON Web Token):** Chuỗi token gọn nhẹ, tự chứa thông tin (*stateless*) dùng để truyền thông tin xác thực an toàn giữa Client và Server.
-- **Cách Spring Boot lấy JWT:** Client gửi token trong HTTP Header `Authorization: Bearer <token>`. Spring Boot dùng một **OncePerRequestFilter** để đọc header `Authorization`, cắt bỏ tiền tố `"Bearer "`, xác thực chữ ký và nạp thông tin user vào `SecurityContextHolder`.
+- **Cách Spring Boot lấy JWT:** Client gửi token trong HTTP Header `Authorization: Bearer <token>`. Spring Boot dùng một **Filter** để đọc header `Authorization`, cắt bỏ tiền tố `"Bearer "`, xác thực chữ ký và lưu thông tin user vào `SecurityContext`.
 
 ### 34. JWT Token hoạt động bên trong như thế nào? *(tr. 227)*
 - Cấu trúc JWT gồm **3 phần** ngăn cách bởi dấu chấm (`Header.Payload.Signature`):
@@ -308,7 +309,7 @@ Bộ 12 nguyên tắc xây dựng ứng dụng SaaS/Cloud-native dễ mở rộn
 ### 48. Các tiêu chuẩn cần tuân theo khi xây dựng một REST service là gì? *(tr. 267)*
 1. Dùng **danh từ số nhiều** cho URI (ví dụ `/api/v1/users`, không dùng động từ `/getUsers`).
 2. Dùng đúng **HTTP Methods** (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`).
-3. Trả về đúng **HTTP Status Codes** (`200 OK`, `201 Created`, `204 No Content`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `500 Internal Server Error`).
+3. Trả về đúng **HTTP Status Codes** (`200 OK`, `201 Created`, `400 Bad Request`, `401/403`, `404 Not Found`, `500`).
 4. Thiết kế **Stateless** (không lưu session server).
 5. Hỗ trợ **Versioning** (`/api/v1/...`), **Pagination/Filtering/Sorting**, định dạng JSON nhất quán và bảo mật HTTPS.
 
@@ -339,8 +340,8 @@ Tùy mục đích sử dụng:
 - **Hibernate** là một **ORM Framework** triển khai (*implementation*) đặc tả JPA.
 - **Các thành phần kiến trúc cốt lõi:**
   - `EntityManagerFactory` (Hibernate: `SessionFactory`): Nặng, tạo 1 lần cho cả ứng dụng, quản lý cấu hình & connection pool.
-  - `EntityManager` (Hibernate: `Session`): Nhẹ, làm việc trực tiếp với Entity (CRUD, persist, merge, remove, find, createQuery).
-  - `PersistenceContext` (First-level cache): Quản lý trạng thái các Entity (`Transient`, `Managed`, `Detached`, `Removed`).
+  - `EntityManager` (Hibernate: `Session`): Nhẹ, làm việc trực tiếp CRUD và truy vấn Entity.
+  - `PersistenceContext` (First-level cache): Quản lý trạng thái các Entity và cache mức 1.
   - `EntityTransaction`: Quản lý giao dịch CSDL.
 
 ### 53. Annotation/cấu hình nào cần dùng để bật Native SQL trong JPA? *(tr. 296)*
@@ -353,14 +354,14 @@ Tùy mục đích sử dụng:
   - `@Entity`: Đánh dấu lớp là JPA Entity (bắt buộc có constructor không tham số).
   - `@Table(name = "...")`: Chỉ định tên bảng trong DB.
   - `@Id`: Đánh dấu khóa chính (*Primary Key*).
-  - `@GeneratedValue(strategy = ...)`: Chiến lược tự sinh khóa chính (`IDENTITY`, `SEQUENCE`, `AUTO`, `TABLE`).
-  - `@Column(name = "...", nullable = false, unique = true)`: Ánh xạ và ràng buộc cột.
+  - `@GeneratedValue`: Chiến lược tự sinh khóa chính (ví dụ `IDENTITY`, `AUTO`).
+  - `@Column`: Ánh xạ tên và ràng buộc cột.
   - `@Transient`: Đánh dấu thuộc tính **không lưu** xuống DB.
 
 ### 55. Làm thế nào để định nghĩa khóa chính kết hợp (Composite Key) trong lớp Entity? *(tr. 298)*
 **Composite Key** (khóa chính kết hợp từ 2 cột trở lên) được định nghĩa bằng 2 cách:
-1. **`@IdClass`:** Tạo lớp khóa phụ (implements `Serializable`, có `equals`/`hashCode`), gắn `@IdClass(MyKey.class)` lên Entity và gắn `@Id` lên từng thuộc tính khóa trong Entity.
-2. **`@EmbeddedId`:** Tạo lớp khóa gắn `@Embeddable` (implements `Serializable`), sau đó nhúng nó làm 1 thuộc tính trong Entity với annotation `@EmbeddedId`.
+1. **`@IdClass`:** Tạo lớp khóa phụ, gắn `@IdClass(MyKey.class)` lên Entity và gắn `@Id` lên từng thuộc tính khóa trong Entity.
+2. **`@EmbeddedId`:** Tạo lớp khóa gắn `@Embeddable`, sau đó nhúng làm 1 thuộc tính trong Entity với annotation `@EmbeddedId`.
 
 ### 56. Annotation JPA nào dùng cho thuộc tính phức hợp (Composite Attribute)? *(tr. 300)*
 - Dùng **`@Embeddable`** trên lớp giá trị nhúng (ví dụ `Address` gồm `street`, `city`, `zipCode`) và **`@Embedded`** trên thuộc tính tương ứng trong lớp Entity (như `User`). Các cột của `Address` sẽ được gộp chung vào bảng của `User`.
